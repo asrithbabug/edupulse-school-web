@@ -11,7 +11,7 @@ Next.js 14 (static export) + Tailwind CSS. Talks to the EduPulse backend API
 
 ```bash
 npm install
-cp .env.local.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:8000
+cp .env.local.example .env.local     # NEXT_PUBLIC_API_URL=http://127.0.0.1:8010
 npm run dev                          # http://localhost:3000
 ```
 
@@ -34,6 +34,8 @@ components/                   Shared UI (table, modal, sidebar, …)
 `npm run build` produces static files in `out/`, served by Nginx (`deploy/nginx.conf`).
 Every push to `main` builds and uploads them to the server (`.github/workflows/deploy.yml`).
 
-GitHub settings needed: variable `NEXT_PUBLIC_API_URL` (e.g. `https://api.edupulse.in`),
+GitHub settings needed: repository variable `NEXT_PUBLIC_API_URL` (for example,
+`https://api.edupulse.in`). The build fails if this variable is missing, because
+the API URL is embedded into the static site at build time.
 secrets `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`. On the backend, set
 `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to this app's address.
