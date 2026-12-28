@@ -8,11 +8,11 @@ import Modal from '@/components/Modal';
 import Badge from '@/components/Badge';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { api } from '@/lib/api';
+import { useStaff } from '@/hooks/useStaff';
 
 export default function TeachersPage() {
   const router = useRouter();
-  const [teachers, setTeachers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { staff: teachers, setStaff: setTeachers, loading, reload: reloadTeachers } = useStaff();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState(null);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
@@ -25,20 +25,6 @@ export default function TeachersPage() {
   const [activeFilters, setActiveFilters] = useState({ subject: '', status: '', staffType: '' });
   const addMenuRef = useRef(null);
   const filterRef = useRef(null);
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const res = await api.getTeachers();
-        setTeachers(res && res.data ? res.data : Array.isArray(res) ? res : []);
-      } catch (err) {
-        console.warn('Failed to fetch teachers:', err.message);
-        setTeachers([]);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(e) {

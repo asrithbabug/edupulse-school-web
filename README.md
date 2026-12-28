@@ -1,41 +1,72 @@
-# EduPulse school web app
+# EduPulse School Web
 
-The web app each school's office uses: admissions, staff, attendance, timetable,
-subjects, exams, calendar, fees, announcements, staff permissions, bulk import
-and support requests. Only **school admin** accounts sign in here.
-
-Next.js 14 (static export) + Tailwind CSS. Talks to the EduPulse backend API
-(`edupulse-backend`) at `NEXT_PUBLIC_API_URL/api/v1`.
+The school administrator frontend for admissions, staff, attendance, timetable,
+subjects, exams, calendar, fees, announcements, permissions, bulk import, and
+support. It is a Next.js 14 application that exports static files for Nginx.
 
 ## Run locally
 
-```bash
+```powershell
 npm install
-cp .env.local.example .env.local     # NEXT_PUBLIC_API_URL=http://127.0.0.1:8010
-npm run dev                          # http://localhost:3000
+Copy-Item .env.example .env
+npm run dev
 ```
 
-Sign in with a school admin ID (e.g. `ADM001`). New school admins get their
-login ID and a set-password link by email when a school is created in the admin
-panel; the link opens `/set-password` in this app (the backend's `FRONTEND_URL`).
+Set `NEXT_PUBLIC_API_URL` in `.env` to the backend origin, without the
+`/api/v1` suffix. For example: `http://127.0.0.1:8010`. The frontend API client
+adds `/api/v1` to requests.
 
-## Structure
+## Project map
 
+```text
+app/                 Routes and screen layouts
+components/          Reusable interface pieces
+hooks/               Reusable screen behavior
+lib/api/client.js    Shared API transport and authentication headers
+lib/api/             API operations grouped by feature
+lib/api.js           Compatibility gateway used by screens
+lib/auth/            Browser session storage
+deploy/nginx.conf    Static site server configuration
 ```
-app/login, app/set-password   Public pages
-app/(school)/…                Signed-in pages (/dashboard, /students, /staff, /fees, …)
-lib/api.js                    The only place that calls the API
-lib/auth.js                   Stored session (token + user)
-components/                   Shared UI (table, modal, sidebar, …)
+
+### How requests flow
+
+```text
+Browser screen
+  -> app/ page
+  -> hooks/ for shared loading and screen behavior
+  -> lib/api.js compatibility gateway
+  -> lib/api/ feature method
+  -> lib/api/client.js
+  -> NEXT_PUBLIC_API_URL/api/v1
 ```
 
-## Deploy
+The API client adds the `/api/v1` prefix, sends the saved bearer token,
+converts JSON responses, and handles expired sessions. Keep API requests in
+the API modules instead of calling `fetch()` from a page. The `lib/api.js`
+gateway keeps existing page imports stable while the API is organized by
+feature.
 
-`npm run build` produces static files in `out/`, served by Nginx (`deploy/nginx.conf`).
-Every push to `main` builds and uploads them to the server (`.github/workflows/deploy.yml`).
+### Main screen groups
 
-GitHub settings needed: repository variable `NEXT_PUBLIC_API_URL` (for example,
-`https://api.edupulse.in`). The build fails if this variable is missing, because
-the API URL is embedded into the static site at build time.
-secrets `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`. On the backend, set
-`FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to this app's address.
+- `app/login` and `app/set-password`: public account screens
+- `app/(school)`: signed-in school administration screens
+- `components/students`: shared student form pieces
+- `components`: shared tables, navigation, badges, charts, and modals
+- `lib/auth`: browser session helpers
+- `hooks`: shared student, staff, and fee loading state
+
+## Checks
+
+```powershell
+npm run lint
+npm run build
+```
+
+The production build writes the static site to `out/`.
+
+## Deployment
+
+The GitHub Actions workflow builds on pushes and pull requests. Deployment on
+`main` uses the `NEXT_PUBLIC_API_URL` repository variable and the `EC2_HOST`,
+`EC2_USER`, and `EC2_SSH_KEY` repository secrets.

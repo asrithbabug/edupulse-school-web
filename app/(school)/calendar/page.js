@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PlusIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import Modal from '@/components/Modal';
 import Badge from '@/components/Badge';
@@ -25,11 +25,7 @@ export default function CalendarPage() {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [formData, setFormData] = useState({ title: '', date: '', type: 'holiday', description: '' });
 
-  useEffect(() => {
-    fetchCalendar();
-  }, [currentMonth, currentYear]);
-
-  async function fetchCalendar() {
+  const fetchCalendar = useCallback(async () => {
     setLoading(true);
     try {
       setEvents((await api.getAcademicCalendar(currentMonth, currentYear)) || []);
@@ -38,7 +34,11 @@ export default function CalendarPage() {
       setEvents([]);
     }
     setLoading(false);
-  }
+  }, [currentMonth, currentYear]);
+
+  useEffect(() => {
+    fetchCalendar();
+  }, [fetchCalendar]);
 
   async function handleSubmit(e) {
     e.preventDefault();

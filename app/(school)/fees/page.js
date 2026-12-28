@@ -7,10 +7,10 @@ import Modal from '@/components/Modal';
 import Badge from '@/components/Badge';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { api } from '@/lib/api';
+import { useFees } from '@/hooks/useFees';
 
 export default function FeesPage() {
-  const [fees, setFees] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { fees, setFees, loading, reload: fetchFees } = useFees();
   const [filter, setFilter] = useState('all');
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
@@ -18,21 +18,6 @@ export default function FeesPage() {
   const [assignForm, setAssignForm] = useState({ student_id: '', class: '', fee_type: '', amount: '', due_date: '' });
   const [payForm, setPayForm] = useState({ fee_id: '', paid_date: '', payment_mode: 'cash', receipt_no: '' });
   const [unpaidFees, setUnpaidFees] = useState([]);
-
-  useEffect(() => {
-    fetchFees();
-  }, []);
-
-  async function fetchFees() {
-    try {
-      const res = await api.getFees();
-      setFees(res && res.data ? res.data : Array.isArray(res) ? res : []);
-    } catch (err) {
-      console.warn('Failed to fetch fees:', err.message);
-      setFees([]);
-    }
-    setLoading(false);
-  }
 
   async function handleAssignFee(e) {
     e.preventDefault();

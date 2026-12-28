@@ -8,11 +8,11 @@ import DataTable from '@/components/DataTable';
 import Badge from '@/components/Badge';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { api } from '@/lib/api';
+import { useStudents } from '@/hooks/useStudents';
 
 export default function StudentsPage() {
   const router = useRouter();
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { students, loading } = useStudents();
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterClass, setFilterClass] = useState('');
@@ -24,20 +24,6 @@ export default function StudentsPage() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [studentProgress, setStudentProgress] = useState(null);
   const [progressLoading, setProgressLoading] = useState(false);
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const res = await api.getStudents();
-        setStudents(res && res.data ? res.data : Array.isArray(res) ? res : []);
-      } catch (err) {
-        console.warn('Failed to fetch students:', err.message);
-        setStudents([]);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(e) {
