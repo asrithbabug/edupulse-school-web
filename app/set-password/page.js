@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 
@@ -16,17 +16,7 @@ function SetPasswordForm() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
-    if (!token) {
-      setStatus('invalid');
-      setErrorMessage('No token provided. Please use the link from your email.');
-      return;
-    }
-
-    verifyToken();
-  }, [token]);
-
-  async function verifyToken() {
+  const verifyToken = useCallback(async () => {
     try {
       const result = await api.verifyPasswordToken(token);
       setStatus('valid');
@@ -35,7 +25,17 @@ function SetPasswordForm() {
       setStatus('invalid');
       setErrorMessage(err.status ? err.message : 'Unable to verify link. Please try again later.');
     }
-  }
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      setStatus('invalid');
+      setErrorMessage('No token provided. Please use the link from your email.');
+      return;
+    }
+
+    verifyToken();
+  }, [token, verifyToken]);
 
   async function handleSubmit(e) {
     e.preventDefault();

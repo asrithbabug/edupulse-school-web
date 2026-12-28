@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeftIcon, ArchiveBoxIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { api } from '@/lib/api';
 import { shareSetupLink } from '@/lib/setupLink';
+import { Field, SectionTitle } from '@/components/students/FormParts';
 
 const classNumbers = ['Nursery', 'LKG', 'UKG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 const sections    = ['A', 'B', 'C', 'D', 'E'];
@@ -59,26 +60,6 @@ const locationHierarchy = {
     },
   },
 };
-
-function Field({ label, required, error, children }) {
-  return (
-    <div>
-      <label className="text-sm font-medium text-text-secondary mb-1 block">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      {children}
-      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
-    </div>
-  );
-}
-
-function SectionTitle({ title }) {
-  return (
-    <div className="border-b border-border pb-2 mb-4">
-      <h3 className="text-sm font-semibold text-text-primary uppercase tracking-wide">{title}</h3>
-    </div>
-  );
-}
 
 export default function ExistingStudentPage() {
   const router = useRouter();
